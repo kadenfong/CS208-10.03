@@ -1,56 +1,75 @@
-// This is a simple JavaScript file that adds interactivity to the HTML page
-// It defines a function to show an alert when a link is clicked
-function sayHello() {
-    alert("Hello, world from javascript!");
-}
-// This function will be called when the link is clicked
-// It shows an alert with a message
-// Ensure the DOM is fully loaded before attaching the event listener
-document.addEventListener("DOMContentLoaded", function() {
-    const link = document.getElementById("hello-link");
-    if (!link) {
-        console.error("Link with ID 'hello-link' not found.");
-        return;
+document.addEventListener("DOMContentLoaded", domLoaded);
+
+function domLoaded() {
+    // When you click the Add button
+    document.getElementById("addBtn").addEventListener("click", addBtnClick);
+
+    // Lets you press Enter instead of clicking Add
+    document.getElementById("taskInput").addEventListener("keyup", function(event) {
+    if (event.key === "Enter") {
+      addBtnClick();
     }
-    link.addEventListener("click", function(event) {
-        event.preventDefault(); // Prevent the default link behavior
-        sayHello();
-    });
 });
 
-async function getRandomJoke() {
-    return fetch('https://icanhazdadjoke.com/', {
-        headers: {
-            'Accept': 'text/plain'
-        }
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
-        }
-        return response.text();
-    })
-    .catch(error => {
-        console.error('There was a problem fetching the joke:', error);
-        return "Failed to fetch a joke. Please try again later.";
+  // make existing × buttons work too
+    const buttons = document.querySelectorAll(".done-btn");
+    buttons.forEach(btn => {
+    btn.addEventListener("click", removeTask);
     });
 }
 
-document.addEventListener("DOMContentLoaded", function() {
-    const jokeButton = document.getElementById("joke-button");
-    if (!jokeButton) {
-        console.error("Button with ID 'joke-button' not found.");
-        return;
-    }
-    jokeButton.addEventListener("click", async function() {
+function addBtnClick() {
+    const input = document.getElementById("taskInput");
 
-            const jokeDisplay = document.getElementById("joke-display");
-            if (!jokeDisplay) {
-                console.error("Element with ID 'joke-display' not found.");
-                return;
-            }
-            jokeDisplay.textContent = "Loading joke...";
-            const joke = await getRandomJoke();
-            jokeDisplay.textContent = joke;
-    });
-});
+    // Grab what the user typed
+    const text = input.value.trim();
+
+    // Don’t add empty stuff
+    if (text === "") return;
+
+    // Actually add the task
+    addTask(text);
+
+    // Clear the input box after adding
+    input.value = "";
+
+    // Put cursor back so user can keep typing
+    input.focus();
+}
+
+function addTask(taskText) {
+    // Make a new list item
+    const li = document.createElement("li");
+
+    // Fill it with the task + a remove button
+    li.innerHTML = `
+        <span class="task-text">${taskText}</span>
+        <button class="done-btn">×</button>
+    `;
+
+    // Grab the list
+    const ol = document.querySelector("#taskList");
+
+    // Add the new task to the bottom
+    ol.appendChild(li);
+
+    // Grab all the remove buttons
+    const buttons = document.querySelectorAll(".done-btn");
+
+    // Get the newest one we just added
+    const lastBtn = buttons[buttons.length - 1];
+
+    // Clicking it removes the task
+    lastBtn.addEventListener("click", removeTask);
+}
+
+function removeTask(event) {
+    // Get the list item the button belongs to
+    const li = event.target.parentNode;
+
+    // Grab the whole list
+    const ol = li.parentNode;
+
+    // Remove that task
+    ol.removeChild(li);
+}
